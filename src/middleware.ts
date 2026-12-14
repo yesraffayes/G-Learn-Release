@@ -5,6 +5,12 @@ import {
   type NextRequest,
 } from "next/server";
 
+type CookieToSet = {
+  name: string;
+  value: string;
+  options?: Parameters<NextResponse["cookies"]["set"]>[2];
+};
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
     request,
@@ -23,7 +29,7 @@ export async function middleware(request: NextRequest) {
         return request.cookies.getAll();
       },
 
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet: CookieToSet[]) {
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
         });
@@ -33,13 +39,16 @@ export async function middleware(request: NextRequest) {
         });
 
         cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
+          if (options) {
+            response.cookies.set(name, value, options);
+          } else {
+            response.cookies.set(name, value);
+          }
         });
       },
     },
   });
 
-  // Validasi session ke Supabase Auth.
   const {
     data: { user },
     error: authError,
@@ -61,7 +70,6 @@ export async function middleware(request: NextRequest) {
       path === route || path.startsWith(`${route}/`)
   );
 
-  // Belum login.
   if (isProtected && (!user || authError)) {
     const redirectUrl = request.nextUrl.clone();
 
@@ -71,7 +79,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  // Pemeriksaan role untuk halaman admin.
   if (user && path.startsWith("/admin")) {
     const { data: profile, error: profileError } =
       await supabase
