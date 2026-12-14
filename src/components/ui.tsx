@@ -1,0 +1,4 @@
+import { ArrowUpRight, CheckCircle2, Clock3, MoreHorizontal } from "lucide-react";
+export function SectionHeading({title,action}: {title:string;action?:string}) { return <div className="section-heading"><h2>{title}</h2>{action && <a href="#">{action} <ArrowUpRight size={14}/></a>}</div>; }
+export function StatCard({label,value,change,icon,tone="blue"}:{label:string;value:string;change:string;icon:React.ReactNode;tone?:string}) { return <div className="stat-card"><div className={`stat-icon ${tone}`}>{icon}</div><div className="stat-meta"><span>{label}</span><strong>{value}</strong><small className="positive">{change}</small></div><MoreHorizontal size={18} className="stat-more"/></div>; }
+export function StatusPill({status}:{status:string}) { const cls=status==="Completed"?"success":status==="Pending"?"warning":status==="Upcoming"?"purple":"info"; return <span className={`status-pill ${cls}`}>{status}</span>; }
